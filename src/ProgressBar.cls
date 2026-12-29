@@ -458,7 +458,7 @@ Public Function RunMacro(ByVal targetBook As Workbook _
     If m_isRunning Then Exit Function
     Dim methodName As String: methodName = TypeName(Me) & ".RunMacro"
     '
-    If procedure = vbNullString Then
+    If LenB(procedure) = 0 Then
         Err.Raise 5, methodName, "Invalid procedure name"
     ElseIf targetBook Is Nothing Then
         Err.Raise 91, methodName, "Workbook not set"
@@ -469,7 +469,6 @@ Public Function RunMacro(ByVal targetBook As Workbook _
     End If
     '
     LetSet(RunMacro) = Run(procedure, targetBook, Nothing)
-    Erase m_args 'Avoid circular reference to this instance
 End Function
 
 '*******************************************************************************
@@ -481,7 +480,7 @@ Public Function RunObjMethod(ByVal targetObject As Object _
     If m_isRunning Then Exit Function
     Dim methodName As String: methodName = TypeName(Me) & ".RunObjMethod"
     '
-    If procedure = vbNullString Then
+    If LenB(procedure) = 0 Then
         Err.Raise 5, methodName, "Invalid procedure name"
     ElseIf targetObject Is Nothing Then
         Err.Raise 91, methodName, "Object not set"
@@ -492,7 +491,6 @@ Public Function RunObjMethod(ByVal targetObject As Object _
     End If
     '
     LetSet(RunObjMethod) = Run(procedure, Nothing, targetObject)
-    Erase m_args 'Avoid circular reference to this instance
 End Function
 
 '*******************************************************************************
@@ -561,6 +559,7 @@ Private Sub RunProcedure()
         #End If
     End If
 Clean:
+    Erase m_args 'Avoid circular reference to this instance
     If cKey <> xlDisabled Then Application.EnableCancelKey = cKey
     m_isRunning = False
     If Err.Number = 0 Then
